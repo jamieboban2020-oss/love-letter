@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Always, For You</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #2c1d22;
+        --muted: #75656b;
+        --paper: rgba(255, 251, 246, 0.9);
+        --line: rgba(80, 45, 54, 0.16);
+        --rose: #b83252;
+        --rose-soft: #f2a7b3;
+        --gold: #c28b35;
+        --blue: #3e6f88;
+        --green: #6d8b65;
+        --shadow: 0 24px 70px rgba(60, 31, 42, 0.18);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        min-height: 100%;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        min-height: 100%;
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 15% 12%, rgba(242, 167, 179, 0.45), transparent 26rem),
+          radial-gradient(circle at 92% 8%, rgba(194, 139, 53, 0.22), transparent 18rem),
+          linear-gradient(135deg, #fff7f2 0%, #f8eee9 42%, #eef5f1 100%);
+        overflow-x: hidden;
+      }
+
+      canvas {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      .page {
+        position: relative;
+        z-index: 1;
+        width: min(980px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 28px 0 48px;
+      }
+
+      .hero {
+        min-height: calc(100vh - 24px);
+        display: grid;
+        align-items: center;
+        padding: 24px 0;
+      }
+
+      .letter {
+        width: min(780px, 100%);
+        margin: 0 auto;
+        padding: clamp(24px, 5vw, 56px);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--paper);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(14px);
+      }
+
+      .stamp {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 24px;
+        color: var(--rose);
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .stamp::before {
+        content: "";
+        width: 38px;
+        height: 1px;
+        background: currentColor;
+      }
+
+      h1 {
+        max-width: 10ch;
+        margin: 0 0 22px;
+        font-size: clamp(3rem, 10vw, 7.4rem);
+        line-height: 0.9;
+        font-weight: 400;
+        letter-spacing: 0;
+      }
+
+      .lead {
+        max-width: 640px;
+        margin: 0;
+        color: #4d343b;
+        font-size: clamp(1.16rem, 2.4vw, 1.58rem);
+        line-height: 1.6;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 30px;
+      }
+
+      a,
+      button {
+        font: inherit;
+      }
+
+      .button {
+        display: inline-flex;
+        min-height: 46px;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        padding: 0 20px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+      }
+
+      .button.primary {
+        color: #fff;
+        background: var(--rose);
+        box-shadow: 0 12px 24px rgba(184, 50, 82, 0.22);
+      }
+
+      .button.secondary {
+        color: var(--ink);
+        background: #fff;
+        border-color: var(--line);
+      }
+
+      .button:hover {
+        transform: translateY(-2px);
+      }
+
+      .section {
+        padding: 42px 0 0;
+      }
+
+      .memory-line {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .note {
+        min-height: 176px;
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.72);
+        box-shadow: 0 14px 36px rgba(64, 39, 46, 0.1);
+      }
+
+      .note strong {
+        display: block;
+        margin-bottom: 12px;
+        color: var(--rose);
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 0.78rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .note p,
+      .promise p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 1rem;
+        line-height: 1.65;
+      }
+
+      .promise {
+        margin-top: 16px;
+        padding: clamp(24px, 4vw, 38px);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.72);
+      }
+
+      .promise h2 {
+        margin: 0 0 16px;
+        font-size: clamp(2rem, 5vw, 3.8rem);
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: 0;
+      }
+
+      .signature {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-top: 28px;
+        padding-top: 22px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 0.9rem;
+      }
+
+      .heart-mark {
+        width: 56px;
+        height: 56px;
+        position: relative;
+        transform: rotate(-45deg);
+        background: var(--rose);
+        box-shadow: 0 12px 24px rgba(184, 50, 82, 0.2);
+      }
+
+      .heart-mark::before,
+      .heart-mark::after {
+        content: "";
+        position: absolute;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: var(--rose);
+      }
+
+      .heart-mark::before {
+        top: -28px;
+        left: 0;
+      }
+
+      .heart-mark::after {
+        left: 28px;
+        top: 0;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .revealed {
+        animation: rise 420ms ease both;
+      }
+
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 720px) {
+        .page {
+          width: min(100% - 22px, 980px);
+          padding-top: 12px;
+        }
+
+        .letter {
+          padding: 24px;
+        }
+
+        .memory-line {
+          grid-template-columns: 1fr;
+        }
+
+        .actions {
+          flex-direction: column;
+        }
+
+        .button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <main class="page">
+      <section class="hero" aria-label="Love letter">
+        <article class="letter">
+          <div class="stamp">Oru cheriya forever</div>
+          <h1>Ninakkayi, ennum.</h1>
+          <p class="lead">
+            Time easy aakkan enikku ariyilla. Distance kurakkanum pattiyilla.
+            Pakshe oru karyam mathram enikku nalla sure aanu: ninne snehichathinu
+            shesham njan pazhaya njan alla. Ninne miss cheyyumbo heart valare
+            vedanikkum, ennalum ente manassu innum ninne thanne choose cheyyunnu.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="#letter">Letter vaayikku</a>
+            <button class="button secondary" id="revealButton" type="button">Oru promise</button>
+          </div>
+        </article>
+      </section>
+
+      <section class="section" id="letter" aria-label="The letter">
+        <div class="memory-line">
+          <article class="note">
+            <strong>Enikku thonniyath</strong>
+            <p>
+              Ith onnum enikku easy ayirunnilla. Chila divasam njan ellam ullil vechu
+              chirichu nadannu. Chila rathri, nee ithra dhoore aanenkilum ente heart-il
+              ithra aduthu engane undennu njan thanne chinthichu.
+            </p>
+          </article>
+          <article class="note">
+            <strong>Ennum ninnath</strong>
+            <p>
+              Karyangal hard aayappolum ente sneham kuranjilla. Ath patient aayi.
+              Wait cheyyanum, hope vechirikkanum, ninakku ente heart-il oru place
+              safe aakki vechirikkanum ath padichu.
+            </p>
+          </article>
+          <article class="note">
+            <strong>Njan parayanullath</strong>
+            <p>
+              Njan ninne valare simple aaya ways-ilum love cheyyunnu. Ninte smile
+              orthu, silent aayi cheyyunna prayers-il, pinne oro naaleyilum ninne
+              thanne wish cheyyunna ente manassil.
+            </p>
+          </article>
+        </div>
+
+        <article class="promise hidden" id="promise">
+          <h2>Njan snehathode wait cheyyum.</h2>
+          <p>
+            Deshyam kondalla. Pressure kodukkanum alla. Ninte life-il ninnu ninne
+            pidichu niruthan vendiyum alla. Njan wait cheyyum, karanam njan feel
+            cheyyunnath real aanu. Oru quiet moment vannalum ente heart ninne thanne
+            thirayum. Nee orikkal thirichu vannal, njan avide undakumennu njan
+            prarthikkunnu. Kurachu koodi soft aayi, kurachu koodi strong aayi,
+            pakshe ninne snehikkunna ente manassu maathram maariyittilla.
+          </p>
+          <div class="signature">
+            <span>Parayan budhimuttu aaya words polum ivide ninnu pokilla.</span>
+            <span>Ennum ninte thanne.</span>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script>
+      const canvas = document.getElementById("sky");
+      const ctx = canvas.getContext("2d");
+      const promise = document.getElementById("promise");
+      const revealButton = document.getElementById("revealButton");
+
+      let width = 0;
+      let height = 0;
+      let particles = [];
+
+      function resize() {
+        const ratio = window.devicePixelRatio || 1;
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * ratio);
+        canvas.height = Math.floor(height * ratio);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        particles = Array.from({ length: width < 700 ? 24 : 42 }, createParticle);
+      }
+
+      function createParticle() {
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height,
+          size: 7 + Math.random() * 15,
+          speed: 0.18 + Math.random() * 0.5,
+          drift: -0.25 + Math.random() * 0.5,
+          alpha: 0.16 + Math.random() * 0.28,
+          color: ["#b83252", "#c28b35", "#3e6f88", "#6d8b65"][Math.floor(Math.random() * 4)]
+        };
+      }
+
+      function drawHeart(x, y, size, color, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(-Math.PI / 4);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.fillRect(-size / 2, -size / 2, size, size);
+        ctx.beginPath();
+        ctx.arc(0, -size / 2, size / 2, 0, Math.PI * 2);
+        ctx.arc(size / 2, 0, size / 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        for (const particle of particles) {
+          particle.y -= particle.speed;
+          particle.x += particle.drift;
+          if (particle.y < -40 || particle.x < -40 || particle.x > width + 40) {
+            Object.assign(particle, createParticle(), { y: height + 30 });
+          }
+          drawHeart(particle.x, particle.y, particle.size, particle.color, particle.alpha);
+        }
+        requestAnimationFrame(animate);
+      }
+
+      revealButton.addEventListener("click", () => {
+        promise.classList.remove("hidden");
+        promise.classList.add("revealed");
+        promise.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      window.addEventListener("resize", resize);
+      resize();
+      animate();
+    </script>
+  </body>
+</html>
